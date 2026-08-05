@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System - Dashboard</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="users-round"></i>
+                </div>
+                <h1>Employee Management System</h1>
+            </div>
+            <div class="header-actions">
+                <span class="db-indicator">
+                    <span class="dot pulse"></span> H2 Database Connected
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <main class="dashboard-layout">
+            <!-- Sidebar Panel -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <button class="nav-item active" id="btn-nav-dashboard" onclick="switchTab('dashboard')">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-item" id="btn-nav-employees" onclick="switchTab('employees')">
+                        <i data-lucide="user-check"></i>
+                        <span>Employees</span>
+                    </button>
+                    <button class="nav-item" id="btn-nav-departments" onclick="switchTab('departments')">
+                        <i data-lucide="building"></i>
+                        <span>Departments</span>
+                    </button>
+                    <button class="nav-item" id="btn-nav-architecture" onclick="switchTab('architecture')">
+                        <i data-lucide="git-fork"></i>
+                        <span>UML & Architecture</span>
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <p>Core Java Full Stack</p>
+                    <small>Hibernate JPA + H2</small>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content-area">
+                
+                <!-- TAB 1: DASHBOARD -->
+                <div id="tab-dashboard" class="tab-content active">
+                    <!-- Metrics Cards Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon blue-glow">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Total Employees</h3>
+                                <p id="metric-total-employees">--</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon purple-glow">
+                                <i data-lucide="dollar-sign"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Average Salary</h3>
+                                <p id="metric-avg-salary">--</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon orange-glow">
+                                <i data-lucide="award"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Top Department</h3>
+                                <p id="metric-top-dept">--</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon green-glow">
+                                <i data-lucide="building-2"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Total Departments</h3>
+                                <p id="metric-total-depts">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-row">
+                        <div class="chart-container-card">
+                            <h2>Employee Distribution by Dept</h2>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-employees-dept"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container-card">
+                            <h2>Average Department Salary</h2>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-salaries-dept"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Activity Log / Quick Actions -->
+                    <div class="recent-section-card">
+                        <div class="card-header">
+                            <h2>Quick Employee Overview</h2>
+                            <button class="btn btn-primary" onclick="openEmployeeModal()">
+                                <i data-lucide="plus"></i> Add Employee
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Salary</th>
+                                        <th>Department</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-employees-table">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: EMPLOYEES CRUD -->
+                <div id="tab-employees" class="tab-content">
+                    <div class="content-header-row">
+                        <div class="search-box-container">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="employee-search" placeholder="Search employees by name, email or dept..." oninput="filterEmployees()">
+                        </div>
+                        <div class="filter-controls">
+                            <select id="employee-dept-filter" onchange="filterEmployees()">
+                                <option value="all">All Departments</option>
+                                <!-- Dynamic Options -->
+                            </select>
+                            <button class="btn btn-primary" onclick="openEmployeeModal()">
+                                <i data-lucide="plus"></i> Add Employee
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Salary</th>
+                                        <th>Department</th>
+                                        <th>Location</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employees-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="employees-empty-state" style="display: none;">
+                            <i data-lucide="user-x"></i>
+                            <p>No employees found matching the filter</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: DEPARTMENTS CRUD -->
+                <div id="tab-departments" class="tab-content">
+                    <div class="content-header-row">
+                        <div>
+                            <h2>Departments Overview</h2>
+                        </div>
+                        <button class="btn btn-secondary" onclick="openDepartmentModal()">
+                            <i data-lucide="plus"></i> Add Department
+                        </button>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Dept ID</th>
+                                        <th>Department Name</th>
+                                        <th>Location</th>
+                                        <th>Headcount</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="departments-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="departments-empty-state" style="display: none;">
+                            <i data-lucide="building"></i>
+                            <p>No departments found. Add a department to get started.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: ARCHITECTURE & UML -->
+                <div id="tab-architecture" class="tab-content">
+                    <div class="architecture-grid">
+                        <div class="archi-card">
+                            <h2>Project Architecture</h2>
+                            <p>This project is built using a classic 3-tier enterprise architecture demonstrating <strong>Hibernate JPA</strong> in a core Java environment.</p>
+                            <div class="archi-flow">
+                                <div class="flow-step">
+                                    <div class="step-badge">Web UI</div>
+                                    <small>Vanilla SPA / REST Client</small>
+                                </div>
+                                <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
+                                <div class="flow-step">
+                                    <div class="step-badge purple">Javalin REST Controller</div>
+                                    <small>Main.java Handles Request</small>
+                                </div>
+                                <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
+                                <div class="flow-step">
+                                    <div class="step-badge green">Service Layer</div>
+                                    <small>EmployeeServiceImpl (Validation)</small>
+                                </div>
+                                <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
+                                <div class="flow-step">
+                                    <div class="step-badge orange">DAO Layer</div>
+                                    <small>EmployeeDAOImpl (Session management)</small>
+                                </div>
+                                <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
+                                <div class="flow-step">
+                                    <div class="step-badge red">Hibernate JPA</div>
+                                    <small>H2 Database ORM</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="archi-card">
+                            <h2>JPA Relational Model (ERD)</h2>
+                            <p>A <strong>One-To-Many</strong> relationship connects the Department and Employee tables.</p>
+                            <div class="erd-diagram">
+                                <div class="erd-table green-border">
+                                    <div class="erd-table-header">Department</div>
+                                    <div class="erd-field">🔑 deptId: int (PK)</div>
+                                    <div class="erd-field">🔹 deptName: String</div>
+                                    <div class="erd-field">🔹 location: String</div>
+                                    <div class="erd-relation">1 ─── @OneToMany ───┐</div>
+                                </div>
+                                <div class="erd-connector"></div>
+                                <div class="erd-table blue-border">
+                                    <div class="erd-table-header">Employee</div>
+                                    <div class="erd-field">🔑 empId: int (PK)</div>
+                                    <div class="erd-field">🔹 empName: String</div>
+                                    <div class="erd-field">🔹 email: String</div>
+                                    <div class="erd-field">🔹 salary: double</div>
+                                    <div class="erd-field">⛓️ deptId: int (FK)</div>
+                                    <div class="erd-relation">└─── @ManyToOne ─── *</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- EMPLOYEE MODAL (ADD/EDIT) -->
+    <div id="modal-employee" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="employee-modal-title">Add New Employee</h2>
+                <button class="close-btn" onclick="closeEmployeeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="employee-form" onsubmit="saveEmployeeForm(event)">
+                    <input type="hidden" id="emp-form-id">
+                    
+                    <div class="form-group">
+                        <label for="emp-form-name">Full Name</label>
+                        <input type="text" id="emp-form-name" required placeholder="e.g. Jane Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-form-email">Email Address</label>
+                        <input type="email" id="emp-form-email" required placeholder="e.g. jane@company.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-form-salary">Annual Salary ($)</label>
+                        <input type="number" id="emp-form-salary" min="0" step="100" required placeholder="e.g. 85000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-form-dept">Department Assignment</label>
+                        <select id="emp-form-dept" required>
+                            <option value="">Select a department</option>
+                            <!-- Dynamic Options -->
+                        </select>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-dark" onclick="closeEmployeeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-employee">Create Employee</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEPARTMENT MODAL (ADD/EDIT) -->
+    <div id="modal-department" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="department-modal-title">Add New Department</h2>
+                <button class="close-btn" onclick="closeDepartmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="department-form" onsubmit="saveDepartmentForm(event)">
+                    <input type="hidden" id="dept-form-id">
+                    
+                    <div class="form-group">
+                        <label for="dept-form-name">Department Name</label>
+                        <input type="text" id="dept-form-name" required placeholder="e.g. R&D">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dept-form-location">Office Location</label>
+                        <input type="text" id="dept-form-location" required placeholder="e.g. San Francisco">
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-dark" onclick="closeDepartmentModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-department">Create Department</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
